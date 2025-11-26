@@ -5,48 +5,37 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Egg Catcher Pro - Sistema Gubernamental</title>
     <style>
-        /* ESTILOS OPTIMIZADOS PARA PANTALLA COMPLETA */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
             user-select: none;
-            -webkit-user-select: none;
-        }
-
-        html, body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
         }
 
         body {
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            touch-action: none;
-        }
-
-        .game-container {
-            width: 100vw;
-            height: 100vh;
-            position: relative;
-            background: rgba(255, 255, 255, 0.95);
             overflow: hidden;
         }
 
-        /* FULLSCREEN OPTIMIZATION */
-        @media (orientation: landscape) {
-            .game-container {
-                max-width: 100vh;
-                max-height: 100vw;
-            }
+        .game-container {
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            max-height: 800px;
+            position: relative;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
         }
 
-        /* REST OF YOUR EXISTING STYLES */
+        /* Pantallas */
         .screen {
             position: absolute;
             top: 0;
@@ -57,7 +46,7 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            padding: 5%;
+            padding: 30px;
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.5s ease;
@@ -68,6 +57,7 @@
             pointer-events: all;
         }
 
+        /* Pantalla de Inicio */
         .start-screen {
             background: linear-gradient(45deg, #667eea, #764ba2);
             color: white;
@@ -75,115 +65,198 @@
         }
 
         .title {
-            font-size: clamp(2rem, 8vw, 4rem);
+            font-size: 3rem;
             font-weight: 800;
-            margin-bottom: 2vh;
+            margin-bottom: 10px;
             text-shadow: 3px 3px 0 rgba(0,0,0,0.2);
         }
 
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+
+        /* Pantalla de Juego */
         .game-screen {
             background: linear-gradient(180deg, #87CEEB 0%, #98FB98 100%);
             justify-content: flex-start;
-            padding-top: 5vh;
+            padding-top: 20px;
         }
 
         .game-ui {
-            width: 90%;
+            width: 100%;
             display: flex;
             justify-content: space-between;
-            margin-bottom: 3vh;
+            padding: 0 20px;
+            margin-bottom: 20px;
         }
 
         .score-display, .time-display {
-            background: rgba(255, 255, 255, 0.95);
-            padding: clamp(10px, 3vw, 20px);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 12px 24px;
             border-radius: 25px;
-            font-size: clamp(1rem, 4vw, 1.5rem);
+            font-size: 1.4rem;
             font-weight: 700;
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
         }
 
         .game-area {
-            width: 90%;
-            height: 70vh;
+            width: 100%;
+            flex: 1;
             position: relative;
             background: rgba(255, 255, 255, 0.1);
             border: 3px solid rgba(255, 255, 255, 0.3);
             border-radius: 15px;
+            margin: 10px;
             overflow: hidden;
         }
 
+        /* Canasta */
         .basket {
             position: absolute;
-            bottom: 3vh;
-            width: clamp(80px, 25vw, 120px);
-            height: clamp(45px, 15vw, 70px);
+            bottom: 20px;
+            width: 120px;
+            height: 70px;
             background: linear-gradient(45deg, #8B4513, #A0522D);
             border-radius: 10px 10px 20px 20px;
-            transition: left 0.08s linear;
+            transition: transform 0.1s linear;
             z-index: 10;
         }
 
         .basket::before {
             content: '';
             position: absolute;
-            top: -12px;
-            left: -8px;
-            right: -8px;
-            height: 15px;
+            top: -15px;
+            left: -10px;
+            right: -10px;
+            height: 20px;
             background: #8B4513;
             border-radius: 50%;
         }
 
+        /* Huevos */
         .egg {
             position: absolute;
-            width: clamp(35px, 12vw, 50px);
-            height: clamp(42px, 14vw, 60px);
+            width: 50px;
+            height: 60px;
             border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            transition: transform 0.3s ease;
             z-index: 5;
         }
 
+        .egg.normal {
+            background: linear-gradient(45deg, #fefefe, #f8f8f8);
+            border: 2px solid #e0e0e0;
+        }
+
+        .egg.golden {
+            background: linear-gradient(45deg, #FFD700, #FFEC8B);
+            border: 2px solid #FFA500;
+        }
+
+        .egg.chocolate {
+            background: linear-gradient(45deg, #8B4513, #A0522D);
+            border: 2px solid #654321;
+        }
+
+        /* Pantalla de Resultados */
+        .results-screen {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .results-title {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+        }
+
+        .final-score {
+            font-size: 4rem;
+            font-weight: 800;
+            margin: 20px 0;
+            text-shadow: 3px 3px 0 rgba(0,0,0,0.2);
+        }
+
+        /* Botones */
         .btn {
             background: linear-gradient(45deg, #FF6B6B, #FF8E53);
             color: white;
             border: none;
-            padding: clamp(12px, 4vw, 18px) clamp(24px, 8vw, 36px);
-            font-size: clamp(1rem, 4vw, 1.3rem);
+            padding: 18px 36px;
+            font-size: 1.3rem;
             font-weight: 700;
             border-radius: 50px;
             cursor: pointer;
             box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
             transition: all 0.3s ease;
-            margin: 1vh 0;
+            margin: 10px 0;
         }
 
-        /* FULLSCREEN API SUPPORT */
-        .fullscreen-btn {
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(255, 107, 107, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Leaderboard */
+        .leaderboard {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            width: 100%;
+            max-width: 300px;
+            backdrop-filter: blur(10px);
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Efectos visuales */
+        .particle {
             position: absolute;
-            top: 20px;
-            right: 20px;
-            background: rgba(0,0,0,0.5);
-            color: white;
-            border: none;
-            padding: 10px 15px;
-            border-radius: 5px;
-            cursor: pointer;
-            z-index: 1000;
+            width: 10px;
+            height: 10px;
+            background: gold;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float 1s ease-out forwards;
         }
 
-        /* PWA FEATURES */
-        @media (display-mode: fullscreen) {
+        @keyframes float {
+            0% { transform: translate(0, 0); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)); opacity: 0; }
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
             .game-container {
                 border-radius: 0;
+                max-height: none;
+            }
+            
+            .title {
+                font-size: 2.5rem;
+            }
+            
+            .score-display, .time-display {
+                font-size: 1.2rem;
+                padding: 10px 20px;
             }
         }
     </style>
 </head>
 <body>
-    <button class="fullscreen-btn" id="fullscreenBtn">⛶ Pantalla Completa</button>
-    
     <div class="game-container">
-        <!-- TUS PANTALLAS EXISTENTES AQUÍ -->
+        <!-- Pantalla de Inicio -->
         <div class="screen start-screen active" id="startScreen">
             <h1 class="title">🥚 EGG CATCHER PRO</h1>
             <p class="subtitle">Sistema Certificado - Nivel Gubernamental</p>
@@ -195,6 +268,7 @@
             </div>
         </div>
 
+        <!-- Pantalla de Juego -->
         <div class="screen game-screen" id="gameScreen">
             <div class="game-ui">
                 <div class="score-display">PUNTOS: <span id="score">0</span></div>
@@ -203,9 +277,11 @@
             
             <div class="game-area" id="gameArea">
                 <div class="basket" id="basket"></div>
+                <!-- Los huevos se generan dinámicamente aquí -->
             </div>
         </div>
 
+        <!-- Pantalla de Resultados -->
         <div class="screen results-screen" id="resultsScreen">
             <h2 class="results-title">MISIÓN COMPLETADA</h2>
             <div class="final-score" id="finalScore">0</div>
@@ -217,83 +293,26 @@
     </div>
 
     <script>
-        // FULLSCREEN API IMPLEMENTATION
-        class FullscreenManager {
-            constructor() {
-                this.fullscreenBtn = document.getElementById('fullscreenBtn');
-                this.gameContainer = document.querySelector('.game-container');
-                this.bindEvents();
-            }
-
-            bindEvents() {
-                this.fullscreenBtn.addEventListener('click', () => this.toggleFullscreen());
-                
-                document.addEventListener('fullscreenchange', () => this.updateButtonText());
-                document.addEventListener('webkitfullscreenchange', () => this.updateButtonText());
-            }
-
-            toggleFullscreen() {
-                if (!document.fullscreenElement) {
-                    if (this.gameContainer.requestFullscreen) {
-                        this.gameContainer.requestFullscreen();
-                    } else if (this.gameContainer.webkitRequestFullscreen) {
-                        this.gameContainer.webkitRequestFullscreen();
-                    }
-                } else {
-                    if (document.exitFullscreen) {
-                        document.exitFullscreen();
-                    } else if (document.webkitExitFullscreen) {
-                        document.webkitExitFullscreen();
-                    }
-                }
-            }
-
-            updateButtonText() {
-                if (document.fullscreenElement) {
-                    this.fullscreenBtn.textContent = '⛶ Salir Pantalla Completa';
-                } else {
-                    this.fullscreenBtn.textContent = '⛶ Pantalla Completa';
-                }
-            }
-        }
-
-        // MODIFIED GAME CLASS WITH FULLSCREEN SUPPORT
         class EggCatcherPro {
             constructor() {
                 this.initializeElements();
                 this.initializeGameState();
                 this.bindEvents();
                 this.loadLeaderboard();
-                new FullscreenManager();
-                
-                // Prevent default touch behaviors
-                this.preventTouchScrolling();
             }
 
-            preventTouchScrolling() {
-                document.addEventListener('touchmove', (e) => {
-                    if (e.target.closest('.game-area') || 
-                        e.target.closest('.basket') || 
-                        document.fullscreenElement) {
-                        e.preventDefault();
-                    }
-                }, { passive: false });
-
-                document.addEventListener('gesturestart', (e) => {
-                    e.preventDefault();
-                });
-            }
-
-            // TUS MÉTODOS EXISTENTES AQUÍ...
             initializeElements() {
+                // Pantallas
                 this.startScreen = document.getElementById('startScreen');
                 this.gameScreen = document.getElementById('gameScreen');
                 this.resultsScreen = document.getElementById('resultsScreen');
                 
+                // Botones
                 this.startBtn = document.getElementById('startBtn');
                 this.restartBtn = document.getElementById('restartBtn');
                 this.menuBtn = document.getElementById('menuBtn');
                 
+                // Elementos del juego
                 this.gameArea = document.getElementById('gameArea');
                 this.basket = document.getElementById('basket');
                 this.scoreDisplay = document.getElementById('score');
@@ -301,6 +320,7 @@
                 this.finalScoreDisplay = document.getElementById('finalScore');
                 this.leaderboardList = document.getElementById('leaderboardList');
                 
+                // Estado del juego
                 this.gameState = 'idle';
                 this.score = 0;
                 this.timeLeft = 60;
@@ -313,16 +333,6 @@
             initializeGameState() {
                 this.basket.style.left = '50%';
                 this.basket.style.transform = 'translateX(-50%)';
-                this.updateGameAreaRect();
-                
-                // Recalcular en resize
-                window.addEventListener('resize', () => this.updateGameAreaRect());
-                window.addEventListener('orientationchange', () => {
-                    setTimeout(() => this.updateGameAreaRect(), 100);
-                });
-            }
-
-            updateGameAreaRect() {
                 this.gameAreaRect = this.gameArea.getBoundingClientRect();
             }
 
@@ -331,38 +341,18 @@
                 this.restartBtn.addEventListener('click', () => this.startGame());
                 this.menuBtn.addEventListener('click', () => this.showScreen('startScreen'));
                 
-                // Controles optimizados
+                // Controles táctiles y de mouse
                 this.gameArea.addEventListener('mousemove', (e) => this.moveBasket(e));
                 this.gameArea.addEventListener('touchmove', (e) => {
                     e.preventDefault();
-                    if (e.touches.length > 0) {
-                        this.moveBasket(e.touches[0]);
-                    }
-                }, { passive: false });
-
-                // Reiniciar cálculo de área al cambiar pantalla
-                document.addEventListener('fullscreenchange', () => {
-                    setTimeout(() => this.updateGameAreaRect(), 100);
+                    this.moveBasket(e.touches[0]);
                 });
             }
-
-            moveBasket(input) {
-                if (this.gameState !== 'playing') return;
-                
-                this.updateGameAreaRect(); // Actualizar coordenadas
-                let x = input.clientX - this.gameAreaRect.left - this.basket.offsetWidth / 2;
-                
-                x = Math.max(0, Math.min(x, this.gameAreaRect.width - this.basket.offsetWidth));
-                this.basket.style.left = x + 'px';
-            }
-
-            // ... REST OF YOUR EXISTING METHODS ...
 
             startGame() {
                 this.resetGame();
                 this.showScreen('gameScreen');
                 this.gameState = 'playing';
-                this.updateGameAreaRect(); // Asegurar coordenadas actualizadas
                 this.gameLoop();
                 this.spawnEggs();
             }
@@ -381,29 +371,52 @@
                     screen.classList.remove('active');
                 });
                 document.getElementById(screenName).classList.add('active');
+            }
+
+            moveBasket(input) {
+                if (this.gameState !== 'playing') return;
                 
-                // Recalcular áreas después del cambio de pantalla
-                setTimeout(() => this.updateGameAreaRect(), 50);
+                const rect = this.gameArea.getBoundingClientRect();
+                let x = input.clientX - rect.left - this.basket.offsetWidth / 2;
+                
+                // Limitar movimiento dentro del área de juego
+                x = Math.max(0, Math.min(x, rect.width - this.basket.offsetWidth));
+                this.basket.style.left = x + 'px';
+            }
+
+            spawnEggs() {
+                if (this.gameState !== 'playing') return;
+
+                const now = Date.now();
+                if (now - this.lastSpawnTime > this.spawnInterval) {
+                    this.createEgg();
+                    this.lastSpawnTime = now;
+                    // Disminuir intervalo gradualmente
+                    this.spawnInterval = Math.max(300, this.spawnInterval * 0.995);
+                }
+
+                requestAnimationFrame(() => this.spawnEggs());
             }
 
             createEgg() {
                 const egg = document.createElement('div');
                 egg.className = 'egg';
                 
+                // Tipo de huevo aleatorio con probabilidades
                 const random = Math.random();
                 let type, points, speed;
                 
-                if (random < 0.7) {
+                if (random < 0.7) { // 70% normal
                     type = 'normal';
                     points = 1;
                     speed = 2 + Math.random() * 2;
                     egg.classList.add('normal');
-                } else if (random < 0.9) {
+                } else if (random < 0.9) { // 20% chocolate
                     type = 'chocolate';
                     points = 3;
                     speed = 3 + Math.random() * 1.5;
                     egg.classList.add('chocolate');
-                } else {
+                } else { // 10% dorado
                     type = 'golden';
                     points = 5;
                     speed = 4 + Math.random() * 2;
@@ -443,13 +456,17 @@
             }
 
             updateEggs() {
+                const basketRect = this.basket.getBoundingClientRect();
+                const gameAreaRect = this.gameArea.getBoundingClientRect();
+
                 this.eggs.forEach((egg, index) => {
                     if (egg.caught) return;
 
                     egg.y += egg.speed;
                     egg.element.style.top = egg.y + 'px';
 
-                    if (egg.y > this.gameArea.offsetHeight) {
+                    // Eliminar huevos que salen de la pantalla
+                    if (egg.y > gameAreaRect.height) {
                         egg.element.remove();
                         this.eggs.splice(index, 1);
                     }
@@ -464,6 +481,7 @@
 
                     const eggRect = egg.element.getBoundingClientRect();
 
+                    // Detección precisa de colisión
                     if (this.checkPixelPerfectCollision(basketRect, eggRect)) {
                         this.catchEgg(egg, index);
                     }
@@ -513,7 +531,7 @@
             }
 
             updateTime() {
-                this.timeLeft -= 1/60;
+                this.timeLeft -= 1/60; // 60 FPS
                 this.timeDisplay.textContent = Math.ceil(this.timeLeft);
             }
 
@@ -533,6 +551,7 @@
                     timestamp: Date.now()
                 });
                 
+                // Ordenar y mantener top 10
                 scores.sort((a, b) => b.score - a.score);
                 const topScores = scores.slice(0, 10);
                 
@@ -554,31 +573,16 @@
                     this.leaderboardList.appendChild(item);
                 });
             }
-
-            spawnEggs() {
-                if (this.gameState !== 'playing') return;
-
-                const now = Date.now();
-                if (now - this.lastSpawnTime > this.spawnInterval) {
-                    this.createEgg();
-                    this.lastSpawnTime = now;
-                    this.spawnInterval = Math.max(300, this.spawnInterval * 0.995);
-                }
-
-                requestAnimationFrame(() => this.spawnEggs());
-            }
         }
 
-        // INICIALIZACIÓN
+        // Inicializar la aplicación cuando se carga la página
         document.addEventListener('DOMContentLoaded', () => {
             new EggCatcherPro();
         });
 
-        // PREVENIR COMPORTAMIENTOS POR DEFECTO
-        document.addEventListener('touchstart', (e) => {
-            if (e.target.closest('.game-area') || 
-                e.target.closest('.basket') || 
-                e.target.closest('.btn')) {
+        // Prevenir scroll en dispositivos táctiles
+        document.addEventListener('touchmove', (e) => {
+            if (e.target.closest('.game-area')) {
                 e.preventDefault();
             }
         }, { passive: false });
