@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Egg Catcher Pro - Sistema Gubernamental</title>
+    <style>
+        /* ESTILOS OPTIMIZADOS PARA PANTALLA COMPLETA */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            touch-action: none;
+        }
+
+        .game-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            background: rgba(255, 255, 255, 0.95);
+            overflow: hidden;
+        }
+
+        /* FULLSCREEN OPTIMIZATION */
+        @media (orientation: landscape) {
+            .game-container {
+                max-width: 100vh;
+                max-height: 100vw;
+            }
+        }
+
+        /* REST OF YOUR EXISTING STYLES */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 5%;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .screen.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .start-screen {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            text-align: center;
+        }
+
+        .title {
+            font-size: clamp(2rem, 8vw, 4rem);
+            font-weight: 800;
+            margin-bottom: 2vh;
+            text-shadow: 3px 3px 0 rgba(0,0,0,0.2);
+        }
+
+        .game-screen {
+            background: linear-gradient(180deg, #87CEEB 0%, #98FB98 100%);
+            justify-content: flex-start;
+            padding-top: 5vh;
+        }
+
+        .game-ui {
+            width: 90%;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3vh;
+        }
+
+        .score-display, .time-display {
+            background: rgba(255, 255, 255, 0.95);
+            padding: clamp(10px, 3vw, 20px);
+            border-radius: 25px;
+            font-size: clamp(1rem, 4vw, 1.5rem);
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .game-area {
+            width: 90%;
+            height: 70vh;
+            position: relative;
+            background: rgba(255, 255, 255, 0.1);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .basket {
+            position: absolute;
+            bottom: 3vh;
+            width: clamp(80px, 25vw, 120px);
+            height: clamp(45px, 15vw, 70px);
+            background: linear-gradient(45deg, #8B4513, #A0522D);
+            border-radius: 10px 10px 20px 20px;
+            transition: left 0.08s linear;
+            z-index: 10;
+        }
+
+        .basket::before {
+            content: '';
+            position: absolute;
+            top: -12px;
+            left: -8px;
+            right: -8px;
+            height: 15px;
+            background: #8B4513;
+            border-radius: 50%;
+        }
+
+        .egg {
+            position: absolute;
+            width: clamp(35px, 12vw, 50px);
+            height: clamp(42px, 14vw, 60px);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            z-index: 5;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #FF6B6B, #FF8E53);
+            color: white;
+            border: none;
+            padding: clamp(12px, 4vw, 18px) clamp(24px, 8vw, 36px);
+            font-size: clamp(1rem, 4vw, 1.3rem);
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+            transition: all 0.3s ease;
+            margin: 1vh 0;
+        }
+
+        /* FULLSCREEN API SUPPORT */
+        .fullscreen-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+        /* PWA FEATURES */
+        @media (display-mode: fullscreen) {
+            .game-container {
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="fullscreen-btn" id="fullscreenBtn">⛶ Pantalla Completa</button>
+    
+    <div class="game-container">
+        <!-- TUS PANTALLAS EXISTENTES AQUÍ -->
+        <div class="screen start-screen active" id="startScreen">
+            <h1 class="title">🥚 EGG CATCHER PRO</h1>
+            <p class="subtitle">Sistema Certificado - Nivel Gubernamental</p>
+            <button class="btn" id="startBtn">INICIAR MISIÓN</button>
+            
+            <div class="leaderboard">
+                <h3>🏆 MEJORES AGENTES</h3>
+                <div id="leaderboardList"></div>
+            </div>
+        </div>
+
+        <div class="screen game-screen" id="gameScreen">
+            <div class="game-ui">
+                <div class="score-display">PUNTOS: <span id="score">0</span></div>
+                <div class="time-display">TIEMPO: <span id="time">60</span>s</div>
+            </div>
+            
+            <div class="game-area" id="gameArea">
+                <div class="basket" id="basket"></div>
+            </div>
+        </div>
+
+        <div class="screen results-screen" id="resultsScreen">
+            <h2 class="results-title">MISIÓN COMPLETADA</h2>
+            <div class="final-score" id="finalScore">0</div>
+            <p>Puntos recolectados</p>
+            
+            <button class="btn" id="restartBtn">NUEVA MISIÓN</button>
+            <button class="btn" id="menuBtn">MENÚ PRINCIPAL</button>
+        </div>
+    </div>
+
+    <script>
+        // FULLSCREEN API IMPLEMENTATION
+        class FullscreenManager {
+            constructor() {
+                this.fullscreenBtn = document.getElementById('fullscreenBtn');
+                this.gameContainer = document.querySelector('.game-container');
+                this.bindEvents();
+            }
+
+            bindEvents() {
+                this.fullscreenBtn.addEventListener('click', () => this.toggleFullscreen());
+                
+                document.addEventListener('fullscreenchange', () => this.updateButtonText());
+                document.addEventListener('webkitfullscreenchange', () => this.updateButtonText());
+            }
+
+            toggleFullscreen() {
+                if (!document.fullscreenElement) {
+                    if (this.gameContainer.requestFullscreen) {
+                        this.gameContainer.requestFullscreen();
+                    } else if (this.gameContainer.webkitRequestFullscreen) {
+                        this.gameContainer.webkitRequestFullscreen();
+                    }
+                } else {
+                    if (document.exitFullscreen) {
+                        document.exitFullscreen();
+                    } else if (document.webkitExitFullscreen) {
+                        document.webkitExitFullscreen();
+                    }
+                }
+            }
+
+            updateButtonText() {
+                if (document.fullscreenElement) {
+                    this.fullscreenBtn.textContent = '⛶ Salir Pantalla Completa';
+                } else {
+                    this.fullscreenBtn.textContent = '⛶ Pantalla Completa';
+                }
+            }
+        }
+
+        // MODIFIED GAME CLASS WITH FULLSCREEN SUPPORT
+        class EggCatcherPro {
+            constructor() {
+                this.initializeElements();
+                this.initializeGameState();
+                this.bindEvents();
+                this.loadLeaderboard();
+                new FullscreenManager();
+                
+                // Prevent default touch behaviors
+                this.preventTouchScrolling();
+            }
+
+            preventTouchScrolling() {
+                document.addEventListener('touchmove', (e) => {
+                    if (e.target.closest('.game-area') || 
+                        e.target.closest('.basket') || 
+                        document.fullscreenElement) {
+                        e.preventDefault();
+                    }
+                }, { passive: false });
+
+                document.addEventListener('gesturestart', (e) => {
+                    e.preventDefault();
+                });
+            }
+
+            // TUS MÉTODOS EXISTENTES AQUÍ...
+            initializeElements() {
+                this.startScreen = document.getElementById('startScreen');
+                this.gameScreen = document.getElementById('gameScreen');
+                this.resultsScreen = document.getElementById('resultsScreen');
+                
+                this.startBtn = document.getElementById('startBtn');
+                this.restartBtn = document.getElementById('restartBtn');
+                this.menuBtn = document.getElementById('menuBtn');
+                
+                this.gameArea = document.getElementById('gameArea');
+                this.basket = document.getElementById('basket');
+                this.scoreDisplay = document.getElementById('score');
+                this.timeDisplay = document.getElementById('time');
+                this.finalScoreDisplay = document.getElementById('finalScore');
+                this.leaderboardList = document.getElementById('leaderboardList');
+                
+                this.gameState = 'idle';
+                this.score = 0;
+                this.timeLeft = 60;
+                this.eggs = [];
+                this.animationId = null;
+                this.lastSpawnTime = 0;
+                this.spawnInterval = 800;
+            }
+
+            initializeGameState() {
+                this.basket.style.left = '50%';
+                this.basket.style.transform = 'translateX(-50%)';
+                this.updateGameAreaRect();
+                
+                // Recalcular en resize
+                window.addEventListener('resize', () => this.updateGameAreaRect());
+                window.addEventListener('orientationchange', () => {
+                    setTimeout(() => this.updateGameAreaRect(), 100);
+                });
+            }
+
+            updateGameAreaRect() {
+                this.gameAreaRect = this.gameArea.getBoundingClientRect();
+            }
+
+            bindEvents() {
+                this.startBtn.addEventListener('click', () => this.startGame());
+                this.restartBtn.addEventListener('click', () => this.startGame());
+                this.menuBtn.addEventListener('click', () => this.showScreen('startScreen'));
+                
+                // Controles optimizados
+                this.gameArea.addEventListener('mousemove', (e) => this.moveBasket(e));
+                this.gameArea.addEventListener('touchmove', (e) => {
+                    e.preventDefault();
+                    if (e.touches.length > 0) {
+                        this.moveBasket(e.touches[0]);
+                    }
+                }, { passive: false });
+
+                // Reiniciar cálculo de área al cambiar pantalla
+                document.addEventListener('fullscreenchange', () => {
+                    setTimeout(() => this.updateGameAreaRect(), 100);
+                });
+            }
+
+            moveBasket(input) {
+                if (this.gameState !== 'playing') return;
+                
+                this.updateGameAreaRect(); // Actualizar coordenadas
+                let x = input.clientX - this.gameAreaRect.left - this.basket.offsetWidth / 2;
+                
+                x = Math.max(0, Math.min(x, this.gameAreaRect.width - this.basket.offsetWidth));
+                this.basket.style.left = x + 'px';
+            }
+
+            // ... REST OF YOUR EXISTING METHODS ...
+
+            startGame() {
+                this.resetGame();
+                this.showScreen('gameScreen');
+                this.gameState = 'playing';
+                this.updateGameAreaRect(); // Asegurar coordenadas actualizadas
+                this.gameLoop();
+                this.spawnEggs();
+            }
+
+            resetGame() {
+                this.score = 0;
+                this.timeLeft = 60;
+                this.eggs.forEach(egg => egg.element.remove());
+                this.eggs = [];
+                this.updateScore();
+                this.updateTime();
+            }
+
+            showScreen(screenName) {
+                document.querySelectorAll('.screen').forEach(screen => {
+                    screen.classList.remove('active');
+                });
+                document.getElementById(screenName).classList.add('active');
+                
+                // Recalcular áreas después del cambio de pantalla
+                setTimeout(() => this.updateGameAreaRect(), 50);
+            }
+
+            createEgg() {
+                const egg = document.createElement('div');
+                egg.className = 'egg';
+                
+                const random = Math.random();
+                let type, points, speed;
+                
+                if (random < 0.7) {
+                    type = 'normal';
+                    points = 1;
+                    speed = 2 + Math.random() * 2;
+                    egg.classList.add('normal');
+                } else if (random < 0.9) {
+                    type = 'chocolate';
+                    points = 3;
+                    speed = 3 + Math.random() * 1.5;
+                    egg.classList.add('chocolate');
+                } else {
+                    type = 'golden';
+                    points = 5;
+                    speed = 4 + Math.random() * 2;
+                    egg.classList.add('golden');
+                }
+
+                const x = Math.random() * (this.gameArea.offsetWidth - 50);
+                egg.style.left = x + 'px';
+                egg.style.top = '-60px';
+
+                this.gameArea.appendChild(egg);
+
+                this.eggs.push({
+                    element: egg,
+                    x: x,
+                    y: -60,
+                    speed: speed,
+                    points: points,
+                    type: type,
+                    caught: false
+                });
+            }
+
+            gameLoop() {
+                if (this.gameState !== 'playing') return;
+
+                this.updateEggs();
+                this.checkCollisions();
+                this.updateTime();
+
+                if (this.timeLeft <= 0) {
+                    this.endGame();
+                    return;
+                }
+
+                this.animationId = requestAnimationFrame(() => this.gameLoop());
+            }
+
+            updateEggs() {
+                this.eggs.forEach((egg, index) => {
+                    if (egg.caught) return;
+
+                    egg.y += egg.speed;
+                    egg.element.style.top = egg.y + 'px';
+
+                    if (egg.y > this.gameArea.offsetHeight) {
+                        egg.element.remove();
+                        this.eggs.splice(index, 1);
+                    }
+                });
+            }
+
+            checkCollisions() {
+                const basketRect = this.basket.getBoundingClientRect();
+
+                this.eggs.forEach((egg, index) => {
+                    if (egg.caught) return;
+
+                    const eggRect = egg.element.getBoundingClientRect();
+
+                    if (this.checkPixelPerfectCollision(basketRect, eggRect)) {
+                        this.catchEgg(egg, index);
+                    }
+                });
+            }
+
+            checkPixelPerfectCollision(rect1, rect2) {
+                return !(rect1.right < rect2.left || 
+                        rect1.left > rect2.right || 
+                        rect1.bottom < rect2.top || 
+                        rect1.top > rect2.bottom);
+            }
+
+            catchEgg(egg, index) {
+                egg.caught = true;
+                this.score += egg.points;
+                this.updateScore();
+                this.createParticles(egg.element);
+                egg.element.remove();
+                this.eggs.splice(index, 1);
+            }
+
+            createParticles(element) {
+                const rect = element.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+
+                for (let i = 0; i < 8; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    particle.style.left = centerX + 'px';
+                    particle.style.top = centerY + 'px';
+                    particle.style.background = getComputedStyle(element).background;
+                    
+                    const angle = (i / 8) * Math.PI * 2;
+                    const distance = 50 + Math.random() * 50;
+                    particle.style.setProperty('--tx', Math.cos(angle) * distance + 'px');
+                    particle.style.setProperty('--ty', Math.sin(angle) * distance + 'px');
+                    
+                    document.body.appendChild(particle);
+                    setTimeout(() => particle.remove(), 1000);
+                }
+            }
+
+            updateScore() {
+                this.scoreDisplay.textContent = this.score;
+            }
+
+            updateTime() {
+                this.timeLeft -= 1/60;
+                this.timeDisplay.textContent = Math.ceil(this.timeLeft);
+            }
+
+            endGame() {
+                this.gameState = 'ended';
+                cancelAnimationFrame(this.animationId);
+                this.finalScoreDisplay.textContent = this.score;
+                this.saveScore();
+                this.showScreen('resultsScreen');
+            }
+
+            saveScore() {
+                const scores = JSON.parse(localStorage.getItem('eggCatcherScores') || '[]');
+                scores.push({
+                    score: this.score,
+                    date: new Date().toISOString(),
+                    timestamp: Date.now()
+                });
+                
+                scores.sort((a, b) => b.score - a.score);
+                const topScores = scores.slice(0, 10);
+                
+                localStorage.setItem('eggCatcherScores', JSON.stringify(topScores));
+                this.loadLeaderboard();
+            }
+
+            loadLeaderboard() {
+                const scores = JSON.parse(localStorage.getItem('eggCatcherScores') || '[]');
+                this.leaderboardList.innerHTML = '';
+                
+                scores.forEach((score, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'leaderboard-item';
+                    item.innerHTML = `
+                        <span>${index + 1}. ${score.score} pts</span>
+                        <span>${new Date(score.date).toLocaleDateString()}</span>
+                    `;
+                    this.leaderboardList.appendChild(item);
+                });
+            }
+
+            spawnEggs() {
+                if (this.gameState !== 'playing') return;
+
+                const now = Date.now();
+                if (now - this.lastSpawnTime > this.spawnInterval) {
+                    this.createEgg();
+                    this.lastSpawnTime = now;
+                    this.spawnInterval = Math.max(300, this.spawnInterval * 0.995);
+                }
+
+                requestAnimationFrame(() => this.spawnEggs());
+            }
+        }
+
+        // INICIALIZACIÓN
+        document.addEventListener('DOMContentLoaded', () => {
+            new EggCatcherPro();
+        });
+
+        // PREVENIR COMPORTAMIENTOS POR DEFECTO
+        document.addEventListener('touchstart', (e) => {
+            if (e.target.closest('.game-area') || 
+                e.target.closest('.basket') || 
+                e.target.closest('.btn')) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+    </script>
+</body>
+</html>
